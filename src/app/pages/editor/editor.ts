@@ -138,7 +138,7 @@ export class Editor implements OnInit, OnDestroy {
       const cal = await this.ensureCalendar();
       this.calendar.set(cal);
       this.hydrateSettings(cal);
-      this.titleSvc.setTitle(`${cal.title} · Navida`);
+      this.titleSvc.setTitle(`${cal.title} · nabidA`);
 
       const days = await this.calendars.listDays(cal.id);
       this.days.set(new Map<number, DayRow>(days.map((d) => [d.day_number, d])));
@@ -221,7 +221,7 @@ export class Editor implements OnInit, OnDestroy {
       });
       this.calendar.set(updated);
       this.hydrateSettings(updated);
-      this.titleSvc.setTitle(`${updated.title} · Navida`);
+      this.titleSvc.setTitle(`${updated.title} · nabidA`);
       this.toast.show('Ajustes guardados.', 'success');
     } catch {
       this.toast.show('No pudimos guardar los ajustes.', 'error');

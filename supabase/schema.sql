@@ -1,5 +1,5 @@
 -- ============================================================
---  Navida · Calendario de adviento
+--  nabidA · Calendario de adviento
 --  Todo vive con prefijo "_navida" para no mezclarse con las
 --  tablas que ya existen en este proyecto.
 --
