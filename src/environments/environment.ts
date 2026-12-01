@@ -4,7 +4,7 @@
 // ============================================================
 export const environment = {
   supabaseUrl: 'https://obnhtusbfbttcifxcozr.supabase.co',
-  supabaseAnonKey: 'TU_ANON_KEY',
+  supabaseAnonKey: 'sb_publishable_1tosci749QdC3wBQJMgGJA_KjZV93-D',
   bucket: '_navida-media',
 };
 

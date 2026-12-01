@@ -8,7 +8,7 @@ export class SupabaseService {
 
   readonly client: SupabaseClient = createClient(
     isSupabaseConfigured ? environment.supabaseUrl : 'https://placeholder.supabase.co',
-    isSupabaseConfigured ? environment.supabaseAnonKey : 'sb_publishable_1tosci749QdC3wBQJMgGJA_KjZV93-D',
+    isSupabaseConfigured ? environment.supabaseAnonKey : 'placeholder-anon-key',
     {
       auth: {
         persistSession: true,
