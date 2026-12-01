@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0a1b13"/>
+  <circle cx="32" cy="32" r="20" fill="none" stroke="#e0b25c" stroke-opacity=".25"/>
+  <g fill="#3f835b">
+    <ellipse cx="32" cy="18" rx="3" ry="8"/>
+    <ellipse cx="32" cy="18" rx="3" ry="8" transform="rotate(45 32 32)"/>
+    <ellipse cx="32" cy="18" rx="3" ry="8" transform="rotate(90 32 32)"/>
+    <ellipse cx="32" cy="18" rx="3" ry="8" transform="rotate(135 32 32)"/>
+    <ellipse cx="32" cy="18" rx="3" ry="8" transform="rotate(180 32 32)"/>
+    <ellipse cx="32" cy="18" rx="3" ry="8" transform="rotate(225 32 32)"/>
+    <ellipse cx="32" cy="18" rx="3" ry="8" transform="rotate(270 32 32)"/>
+    <ellipse cx="32" cy="18" rx="3" ry="8" transform="rotate(315 32 32)"/>
+  </g>
+  <g fill="#c0453a">
+    <circle cx="32" cy="15" r="2"/>
+    <circle cx="49" cy="32" r="2"/>
+    <circle cx="32" cy="49" r="2"/>
+    <circle cx="15" cy="32" r="2"/>
+  </g>
+  <path d="m32 28 1.6 4.4L38 34l-4.4 1.6L32 40l-1.6-4.4L26 34l4.4-1.6Z" fill="#e0b25c"/>
+</svg>

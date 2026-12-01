@@ -1,0 +1,414 @@
+@if (loading()) {
+  <div class="center-state">
+    <span class="spinner spinner--lg"></span>
+    <p>Abriendo tu calendario…</p>
+  </div>
+} @else if (notFound()) {
+  <div class="center-state">
+    <app-icon name="alert" [size]="30" />
+    <h1>No pudimos abrir tu calendario</h1>
+    <p>Revisa tu conexión e intenta de nuevo.</p>
+    <div class="center-state__actions">
+      <button class="btn btn--primary" type="button" (click)="retry()">Reintentar</button>
+      <button class="btn btn--ghost" type="button" (click)="signOut()">Cerrar sesión</button>
+    </div>
+  </div>
+} @else if (calendar(); as cal) {
+  <div class="editor">
+    <header class="topbar">
+      <div class="topbar__in">
+        <div class="topbar__left">
+          <span class="brand brand--editor" aria-label="Navida">
+            <app-icon name="tree" [size]="19" />
+            <span>Navida</span>
+          </span>
+          <span class="topbar__divider" aria-hidden="true"></span>
+          <div class="topbar__title">
+            <span class="kicker">Editando</span>
+            <h1>{{ cal.title }}</h1>
+          </div>
+        </div>
+
+        <div class="topbar__actions">
+          <span class="pill" [class.pill--live]="cal.published" [class.pill--draft]="!cal.published">
+            {{ cal.published ? 'Publicado' : 'Borrador' }}
+          </span>
+
+          <button
+            class="switch"
+            type="button"
+            role="switch"
+            [class.switch--on]="cal.published"
+            [attr.aria-checked]="cal.published"
+            [attr.aria-label]="cal.published ? 'Pausar el calendario' : 'Publicar el calendario'"
+            [disabled]="publishing()"
+            (click)="togglePublish()"
+          >
+            <span class="switch__knob"></span>
+          </button>
+
+          <button class="btn btn--ghost btn--sm topbar__copy" type="button" (click)="copyLink()">
+            <app-icon [name]="copied() ? 'check' : 'copy'" [size]="15" />
+            {{ copied() ? 'Copiado' : 'Copiar link' }}
+          </button>
+
+          <button class="btn btn--primary btn--sm" type="button" (click)="openGuest()">
+            <app-icon name="eye" [size]="15" /> Ver
+          </button>
+
+          <button
+            class="icon-btn"
+            type="button"
+            (click)="signOut()"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+          >
+            <app-icon name="logout" [size]="17" />
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap main">
+      <section class="share-card">
+        <div class="share-card__copy">
+          <p class="kicker"><app-icon name="link" [size]="13" /> Link de invitado</p>
+          <p>
+            Esto es lo único que ven. Sin cuentas, sin panel y sin forma de ver los días antes de
+            tiempo.
+          </p>
+        </div>
+
+        <div class="share-card__row">
+          <input
+            class="share-input"
+            type="text"
+            readonly
+            [value]="shareLink()"
+            aria-label="Link de invitado"
+            (focus)="selectAll($event)"
+          />
+          <button class="btn btn--ghost btn--sm" type="button" (click)="copyLink()">
+            <app-icon [name]="copied() ? 'check' : 'copy'" [size]="14" />
+            {{ copied() ? 'Copiado' : 'Copiar' }}
+          </button>
+          <button class="btn btn--ghost btn--sm" type="button" (click)="shareWhatsApp()">
+            <app-icon name="share" [size]="14" /> WhatsApp
+          </button>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Secciones del editor">
+        <button
+          type="button"
+          [class.active]="tab() === 'days'"
+          (click)="tab.set('days')"
+        >
+          <app-icon name="calendar" [size]="16" /> Las 24 puertas
+          <span class="tab-count">{{ readyCount() }}/24</span>
+        </button>
+        <button
+          type="button"
+          [class.active]="tab() === 'settings'"
+          (click)="tab.set('settings')"
+        >
+          <app-icon name="sliders" [size]="16" /> Ajustes
+        </button>
+      </nav>
+
+      @if (tab() === 'days') {
+        <section class="days-head">
+          <div>
+            <h2>Las 24 puertas</h2>
+            <p>
+              Haz clic en un día para escribir, subir una foto o un video. Puedes cambiarlo hasta
+              que llegue su fecha.
+            </p>
+          </div>
+          <div class="days-progress">
+            <div class="progress"><span [style.width.%]="(readyCount() / 24) * 100"></span></div>
+            <span>{{ readyCount() }} de 24 listos</span>
+          </div>
+        </section>
+
+        <div class="day-grid">
+          @for (n of daysList; track n) {
+            <button
+              class="day"
+              type="button"
+              [class.day--filled]="isFilled(n)"
+              [class.day--today]="n === todayDay()"
+              (click)="openEditor(n)"
+            >
+              <span class="day__head">
+                <span class="day__num">{{ pad(n) }}</span>
+                <span class="day__icon"><app-icon [name]="kindIcon(n)" [size]="15" /></span>
+              </span>
+              <span class="day__snippet">{{ snippet(n) }}</span>
+              <span class="day__foot">
+                @if (isFilled(n)) {
+                  <span class="day__done"><app-icon name="check" [size]="12" /> Listo</span>
+                } @else {
+                  <span class="day__empty">Vacío</span>
+                }
+                @if (n === todayDay()) {
+                  <span class="day__today">Hoy</span>
+                }
+              </span>
+            </button>
+          }
+        </div>
+
+        <p class="tip">
+          <app-icon name="sparkles" [size]="15" />
+          Todo se guarda en Supabase. Tu invitado no puede ver el contenido de una puerta hasta su
+          día, ni aunque abra el link antes.
+        </p>
+      } @else {
+        <section class="settings-card">
+          <div class="settings-head">
+            <h2>Ajustes del calendario</h2>
+            <p>Lo que se ve en la portada y a qué hora se abre cada puerta.</p>
+          </div>
+
+          <form class="settings-form" (ngSubmit)="saveSettings()">
+            <div class="field">
+              <label for="s-title">Título</label>
+              <input
+                id="s-title"
+                class="input"
+                type="text"
+                maxlength="70"
+                [ngModel]="sTitle()"
+                (ngModelChange)="sTitle.set($event)"
+                name="sTitle"
+              />
+            </div>
+
+            <div class="field">
+              <label for="s-sub">Dedicatoria <span class="opt">(opcional)</span></label>
+              <input
+                id="s-sub"
+                class="input"
+                type="text"
+                maxlength="120"
+                placeholder="Para ti, porque diciembre sabe mejor contigo."
+                [ngModel]="sSubtitle()"
+                (ngModelChange)="sSubtitle.set($event)"
+                name="sSubtitle"
+              />
+            </div>
+
+            <div class="field">
+              <label for="s-sig">Firma <span class="opt">(opcional)</span></label>
+              <input
+                id="s-sig"
+                class="input"
+                type="text"
+                maxlength="60"
+                placeholder="Tu nombre"
+                [ngModel]="sSignature()"
+                (ngModelChange)="sSignature.set($event)"
+                name="sSignature"
+              />
+              <span class="hint">Se muestra como “Con cariño, …” en la portada.</span>
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label for="s-year">Año</label>
+                <input
+                  id="s-year"
+                  class="input"
+                  type="number"
+                  min="2024"
+                  max="2100"
+                  [ngModel]="sYear()"
+                  (ngModelChange)="sYear.set($event)"
+                  name="sYear"
+                />
+              </div>
+              <div class="field">
+                <label for="s-tz">Zona horaria</label>
+                <select
+                  id="s-tz"
+                  class="input"
+                  [ngModel]="sTimezone()"
+                  (ngModelChange)="sTimezone.set($event)"
+                  name="sTimezone"
+                >
+                  @for (z of zones(); track z) {
+                    <option [value]="z">{{ z }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <div class="settings-note">
+              <app-icon name="clock" [size]="15" />
+              Cada puerta se abre a las 00:00 de esta zona horaria.
+            </div>
+
+            <div class="settings-actions">
+              <button class="btn btn--primary" type="submit" [disabled]="savingSettings()">
+                @if (savingSettings()) {
+                  <span class="spinner spinner--light"></span>
+                }
+                Guardar ajustes
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="danger-card">
+          <div>
+            <h3>Eliminar calendario</h3>
+            <p>Se borran las 24 puertas y tus archivos. El link deja de funcionar y se cierra tu sesión.</p>
+          </div>
+          <button class="btn btn--danger" type="button" (click)="deleteCalendar()">
+            {{ confirmDeleteCalendar() ? '¿Seguro? Eliminar' : 'Eliminar calendario' }}
+          </button>
+        </section>
+      }
+    </main>
+
+    @if (openDay(); as dayNum) {
+      <div class="overlay drawer-overlay" (click)="closeEditor()">
+        <section
+          class="drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="day-title"
+          (click)="$event.stopPropagation()"
+        >
+          <header class="drawer__head">
+            <div>
+              <p class="kicker">Día {{ pad(dayNum) }}</p>
+              <h2 id="day-title">{{ decemberDate(cal.year, dayNum) }}</h2>
+              <p class="drawer__meta">
+                <app-icon name="clock" [size]="13" /> Se abre a las 00:00 · {{ cal.timezone }}
+              </p>
+            </div>
+            <button class="icon-btn" type="button" (click)="closeEditor()" aria-label="Cerrar">
+              <app-icon name="close" [size]="18" />
+            </button>
+          </header>
+
+          <div class="segmented" role="group" aria-label="Tipo de sorpresa">
+            <button type="button" [class.active]="kind() === 'text'" (click)="setKind('text')">
+              <app-icon name="quote" [size]="15" /> Frase
+            </button>
+            <button type="button" [class.active]="kind() === 'photo'" (click)="setKind('photo')">
+              <app-icon name="image" [size]="15" /> Foto
+            </button>
+            <button type="button" [class.active]="kind() === 'video'" (click)="setKind('video')">
+              <app-icon name="video" [size]="15" /> Video
+            </button>
+          </div>
+
+          <div class="drawer__body">
+            @if (kind() !== 'text') {
+              <div
+                class="upload"
+                [class.upload--filled]="hasMedia()"
+                [class.upload--loading]="loadingMedia()"
+                (click)="!hasMedia() && fileInput.click()"
+                (dragover)="onDragOver($event)"
+                (drop)="onDrop($event)"
+              >
+                @if (loadingMedia()) {
+                  <span class="spinner spinner--lg"></span>
+                  <p class="upload__hint">Cargando archivo…</p>
+                } @else if (hasMedia() && mediaSrc()) {
+                  @if (kind() === 'photo') {
+                    <img [src]="mediaSrc() || ''" alt="Vista previa de la foto del día" />
+                  } @else {
+                    <video [src]="mediaSrc() || ''" controls playsinline></video>
+                  }
+                  <div class="upload__overlay">
+                    <button
+                      class="btn btn--light btn--sm"
+                      type="button"
+                      (click)="$event.stopPropagation(); fileInput.click()"
+                    >
+                      <app-icon name="upload" [size]="14" /> Cambiar
+                    </button>
+                    <button
+                      class="btn btn--outline-light btn--sm"
+                      type="button"
+                      (click)="$event.stopPropagation(); removeExisting()"
+                    >
+                      <app-icon name="trash" [size]="14" /> Quitar
+                    </button>
+                  </div>
+                } @else {
+                  <span class="upload__icon"><app-icon name="upload" [size]="22" /></span>
+                  <p class="upload__title">
+                    {{ kind() === 'photo' ? 'Sube la foto de este día' : 'Sube el video de este día' }}
+                  </p>
+                  <p class="upload__hint">Haz clic o arrastra el archivo aquí · máx. 50 MB</p>
+                }
+              </div>
+
+              <input
+                #fileInput
+                class="hidden-input"
+                type="file"
+                [accept]="kind() === 'video' ? 'video/*' : 'image/*'"
+                (change)="onFile($event)"
+              />
+            }
+
+            <div class="field">
+              <label for="d-message">
+                {{ kind() === 'text' ? 'Tu frase' : 'Pie de foto o video' }}
+              </label>
+              <textarea
+                id="d-message"
+                class="input"
+                rows="5"
+                maxlength="600"
+                [placeholder]="
+                  kind() === 'text'
+                    ? 'Escribe eso que quieres que lea a medianoche…'
+                    : 'Una dedicatoria cortita (opcional)…'
+                "
+                [ngModel]="message()"
+                (ngModelChange)="message.set($event)"
+                name="message"
+              ></textarea>
+              <div class="field-foot">
+                <span class="hint">
+                  {{
+                    kind() === 'text'
+                      ? 'Se verá en grande, con tipografía bonita.'
+                      : 'Aparece debajo del archivo.'
+                  }}
+                </span>
+                <span class="counter">{{ message().length }}/600</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="drawer__foot">
+            @if (dayOf(dayNum)) {
+              <button class="btn btn--danger btn--sm" type="button" (click)="removeDay()">
+                {{ confirmRemove() ? 'Sí, borrar día' : 'Borrar día' }}
+              </button>
+            }
+            <span class="drawer__spacer"></span>
+            <button class="btn btn--ghost" type="button" (click)="closeEditor()">Cancelar</button>
+            <button class="btn btn--primary" type="button" [disabled]="savingDay()" (click)="saveDay()">
+              @if (savingDay()) {
+                <span class="spinner spinner--light"></span>
+              } @else {
+                <app-icon name="check" [size]="16" />
+              }
+              Guardar día
+            </button>
+          </footer>
+        </section>
+      </div>
+    }
+  </div>
+}

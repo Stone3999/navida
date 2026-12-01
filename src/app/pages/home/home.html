@@ -1,0 +1,193 @@
+<div class="home">
+  <app-snow />
+  <div class="home__glow" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav__in">
+      <a class="brand brand--light" routerLink="/" aria-label="Navida, inicio">
+        <app-icon name="tree" [size]="22" />
+        <span>Navida</span>
+      </a>
+
+      <nav class="nav__links" aria-label="Secciones">
+        <a class="nav__link" href="#como">Cómo funciona</a>
+        <a class="nav__link" href="#regalos">Qué puedes regalar</a>
+      </nav>
+
+      <div class="nav__actions">
+        @if (loggedIn()) {
+          <a class="btn btn--light btn--sm" routerLink="/panel">
+            Mi panel <app-icon name="arrow-right" [size]="15" />
+          </a>
+        } @else {
+          <a class="nav__link nav__link--login" routerLink="/entrar">Entrar</a>
+          <a class="btn btn--primary btn--sm" routerLink="/entrar" [queryParams]="{ modo: 'registro' }">
+            Crear el mío
+          </a>
+        }
+      </div>
+    </div>
+  </header>
+
+  <div class="lights-wrap" aria-hidden="true"><app-lights /></div>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero__copy">
+        <p class="kicker kicker--light">
+          <app-icon name="sparkles" [size]="14" /> 24 días · 24 sorpresas
+        </p>
+        <h1>Un calendario de adviento <em>solo para ustedes.</em></h1>
+        <p class="hero__lead">
+          Crea tus 24 puertas con frases, fotos o videos. Comparte un link y deja que la otra
+          persona las abra una por día, hasta Nochebuena.
+        </p>
+
+        <div class="hero__cta">
+          <a class="btn btn--primary" routerLink="/entrar" [queryParams]="{ modo: 'registro' }">
+            Crear mi calendario <app-icon name="arrow-right" [size]="17" />
+          </a>
+          @if (loggedIn()) {
+            <a class="btn btn--outline-light" routerLink="/panel">Ir a mi panel</a>
+          } @else {
+            <a class="btn btn--outline-light" routerLink="/entrar">Ya tengo cuenta</a>
+          }
+        </div>
+
+        <ul class="hero__points">
+          <li><app-icon name="lock" [size]="15" /> Tus datos quedan privados</li>
+          <li><app-icon name="link" [size]="15" /> Quien lo recibe no crea cuenta</li>
+          <li><app-icon name="calendar" [size]="15" /> Se abre día por día</li>
+        </ul>
+      </div>
+
+      <div class="hero__art" aria-hidden="true">
+        <div class="mock-shadow"></div>
+
+        <div class="mock">
+          <span class="mock__tape"></span>
+          <div class="mock__head">
+            <span class="mock__month">Diciembre</span>
+            <span class="mock__for">para ti</span>
+          </div>
+
+          <div class="mock__grid">
+            @for (d of doors; track d) {
+              <span class="mock__door" [class.is-open]="d <= 7" [class.is-today]="d === 7">
+                <span class="mock__num">{{ d }}</span>
+                @if (d <= 7) {
+                  <app-icon [name]="d === 4 ? 'heart' : d === 6 ? 'image' : 'sparkles'" [size]="10" />
+                }
+              </span>
+            }
+          </div>
+
+          <div class="mock__foot">
+            <span class="mock__note">una sorpresa por día</span>
+            <span class="hand">con cariño, D.</span>
+          </div>
+        </div>
+
+        <div class="float float--a"><app-icon name="gift" [size]="15" /> 24 sorpresas</div>
+        <div class="float float--b"><app-icon name="lock" [size]="13" /> link privado</div>
+        <div class="spark spark--1"><app-icon name="star" [size]="15" /></div>
+        <div class="spark spark--2"><app-icon name="sparkles" [size]="18" /></div>
+      </div>
+    </section>
+
+    <section id="como" class="section">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="kicker">Así de fácil</p>
+          <h2>Tres pasos y listo</h2>
+          <p>Sin apps, sin grupos, sin spoilers. Solo un link bonito y 24 días de espera.</p>
+        </div>
+
+        <div class="steps">
+          @for (s of steps; track s.n) {
+            <article class="step">
+              <span class="step__n">{{ s.n }}</span>
+              <h3>{{ s.title }}</h3>
+              <p>{{ s.text }}</p>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="regalos" class="gifts">
+      <div class="wrap gifts__in">
+        <div class="gifts__copy">
+          <p class="kicker">Lo que puede haber adentro</p>
+          <h2>Una frase. Una foto. Un video.</h2>
+          <p>
+            Lo que se te ocurra. Cada puerta guarda un pedacito de ti y solo se abre cuando llega
+            su día. Ni antes, ni por accidente.
+          </p>
+
+          <ul class="gifts__list">
+            <li><app-icon name="quote" [size]="17" /> Frases que se leen a medianoche</li>
+            <li><app-icon name="image" [size]="17" /> Fotos con dedicatoria incluida</li>
+            <li><app-icon name="video" [size]="17" /> Videos que se guardan para siempre</li>
+          </ul>
+        </div>
+
+        <div class="gift-stage" aria-hidden="true">
+          <article class="gift-card gift-card--quote">
+            <app-icon name="quote" [size]="22" />
+            <p>“Eres mi parte favorita de diciembre.”</p>
+            <span class="hand">día 06</span>
+          </article>
+
+          <article class="gift-card gift-card--photo">
+            <div class="photo-ph">
+              <span class="photo-ph__moon"></span>
+              <span class="photo-ph__tree photo-ph__tree--a"></span>
+              <span class="photo-ph__tree photo-ph__tree--b"></span>
+              <span class="photo-ph__snow"></span>
+            </div>
+            <p class="hand">nuestra foto favorita</p>
+            <span class="gift-card__tag">día 12</span>
+          </article>
+
+          <article class="gift-card gift-card--video">
+            <div class="video-ph">
+              <span class="video-ph__play"><app-icon name="play" [size]="22" /></span>
+              <span class="video-ph__bar"></span>
+            </div>
+            <p>Un videíto para ti</p>
+            <span class="gift-card__tag">día 20</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <div class="cta__card">
+          <app-lights class="cta__lights" />
+          <app-wreath [size]="86" />
+          <h2>Hazle un calendario a alguien que te importa.</h2>
+          <p>Se toma menos de lo que crees. Y se recuerda mucho más.</p>
+          <a class="btn btn--gold" routerLink="/entrar" [queryParams]="{ modo: 'registro' }">
+            Empezar mi calendario <app-icon name="arrow-right" [size]="17" />
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <a class="brand brand--light" routerLink="/">
+        <app-icon name="tree" [size]="20" />
+        <span>Navida</span>
+      </a>
+      <p>Hecho con cariño · {{ year }}</p>
+      <div class="foot__links">
+        <a routerLink="/entrar">Entrar</a>
+        <a routerLink="/panel">Mi panel</a>
+      </div>
+    </div>
+  </footer>
+</div>

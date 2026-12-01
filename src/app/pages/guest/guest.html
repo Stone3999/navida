@@ -1,0 +1,242 @@
+<div class="guest">
+  <app-snow />
+  <div class="guest__glow" aria-hidden="true"></div>
+  <div class="garland-top" aria-hidden="true"><app-lights /></div>
+
+  @if (state() === 'loading') {
+    <main class="guest-center">
+      <span class="spinner spinner--light spinner--lg"></span>
+      <p class="loading-text">Preparando las sorpresas…</p>
+    </main>
+  } @else if (state() === 'error') {
+    <main class="guest-center">
+      <app-wreath [size]="92" />
+      @switch (errorKind()) {
+        @case ('unpublished') {
+          <h1>Este calendario todavía está en preparación</h1>
+          <p>Su dueño aún no lo publica. Vuelve en un ratito, vale la pena la espera.</p>
+        }
+        @case ('not_found') {
+          <h1>Este link no existe</h1>
+          <p>Revisa que esté completo o pide que te lo manden de nuevo.</p>
+        }
+        @default {
+          <h1>No pudimos abrir el calendario</h1>
+          <p>Revisa tu conexión e intenta recargar la página.</p>
+        }
+      }
+      <a class="btn btn--light" routerLink="/">Ir a Navida</a>
+    </main>
+  } @else if (calendar(); as cal) {
+    <header class="topbar">
+      <a class="brand brand--light" routerLink="/" aria-label="Navida">
+        <app-icon name="tree" [size]="20" />
+        <span>Navida</span>
+      </a>
+
+      <div class="topbar__actions">
+        @if (cal.is_owner) {
+          <span class="preview-pill"><app-icon name="eye" [size]="12" /> Vista previa</span>
+        }
+        <button
+          class="icon-btn icon-btn--light"
+          type="button"
+          (click)="share()"
+          aria-label="Compartir calendario"
+          title="Compartir"
+        >
+          <app-icon name="share" [size]="18" />
+        </button>
+      </div>
+    </header>
+
+    <main class="guest-main">
+      <section class="cover">
+        <app-wreath [size]="92" />
+        <p class="kicker kicker--light">Calendario de adviento · Diciembre {{ cal.year }}</p>
+        <h1>{{ cal.title }}</h1>
+
+        @if (cal.subtitle) {
+          <p class="cover__sub">{{ cal.subtitle }}</p>
+        }
+
+        <div class="cover__rule" aria-hidden="true">
+          <span></span>
+          <app-icon name="star" [size]="14" />
+          <span></span>
+        </div>
+
+        <p class="countdown">
+          <app-icon name="clock" [size]="14" />
+          {{ countdown() }}
+        </p>
+
+        @if (cal.signature) {
+          <p class="cover__from">
+            Con cariño, <span class="hand">{{ cal.signature }}</span>
+          </p>
+        }
+
+        @if (cal.is_owner) {
+          <p class="owner-note">
+            <app-icon name="eye" [size]="13" />
+            Estás viendo la vista previa. Todas las puertas están abiertas solo para ti.
+          </p>
+        }
+      </section>
+
+      @if (!cal.published) {
+        <div class="notice">
+          <app-icon name="alert" [size]="16" />
+          <span>Este calendario todavía no está publicado. Solo tú puedes verlo.</span>
+          <a routerLink="/panel">Ir al panel</a>
+        </div>
+      }
+
+      <section class="doors" aria-label="Las 24 puertas del calendario">
+        @for (d of cal.days; track d.day) {
+          <button
+            class="door"
+            type="button"
+            [class.door--available]="d.unlocked"
+            [class.door--locked]="!d.unlocked"
+            [class.door--seen]="isSeen(d.day)"
+            [class.door--today]="d.day === todayDoor()"
+            [class.door--shake]="shaking() === d.day"
+            [style.--i]="$index"
+            (click)="openDoor(d)"
+            [attr.aria-label]="
+              d.unlocked
+                ? 'Abrir la puerta del día ' + d.day
+                : 'Día ' + d.day + ', se abre el ' + doorDate(d)
+            "
+          >
+            <span class="door__inner">
+              <span class="door__num">{{ pad(d.day) }}</span>
+              <span class="door__state">
+                @if (d.unlocked) {
+                  <app-icon [name]="isSeen(d.day) ? 'check' : 'sparkles'" [size]="13" />
+                } @else {
+                  <app-icon name="lock" [size]="12" />
+                }
+              </span>
+              <span class="door__label">
+                {{ d.unlocked ? (isSeen(d.day) ? 'Abierto' : 'Abrir') : doorDate(d) }}
+              </span>
+              @if (d.day === todayDoor()) {
+                <span class="door__today">Hoy</span>
+                <span class="door__ribbon" aria-hidden="true"></span>
+              }
+            </span>
+          </button>
+        }
+      </section>
+
+      <footer class="guest-foot">
+        <span><app-icon name="heart" [size]="13" /> Hecho con cariño</span>
+        <span class="guest-foot__brand">Navida</span>
+      </footer>
+    </main>
+  }
+</div>
+
+@if (modalOpen()) {
+  <div class="modal" (click)="closeModal()" role="presentation">
+    <div
+      class="modal__card"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Sorpresa del día ' + (selected() ?? '')"
+      (click)="$event.stopPropagation()"
+    >
+      <button class="icon-btn modal__close" type="button" (click)="closeModal()" aria-label="Cerrar">
+        <app-icon name="close" [size]="18" />
+      </button>
+
+      @if (selected(); as dayNum) {
+        <header class="modal__head">
+          <p class="kicker">Día {{ pad(dayNum) }}</p>
+          <h2>{{ selectedDate() }}</h2>
+        </header>
+
+        <div class="modal__body">
+          @if (modalLoading()) {
+            <div class="modal__loading">
+              <span class="spinner spinner--lg"></span>
+              <span>Abriendo la puerta…</span>
+            </div>
+          } @else if (modalError(); as err) {
+            <div class="modal-empty">
+              <span class="modal-empty__icon"><app-icon name="gift" [size]="26" /></span>
+              @switch (err) {
+                @case ('empty') {
+                  <h3>Este día aún no tiene sorpresa</h3>
+                  <p>Su dueño todavía no lo llena. Vuelve más tarde o pregúntale con cariño.</p>
+                  @if (calendar()?.is_owner) {
+                    <a class="btn btn--primary btn--sm" [routerLink]="ownerEditLink()">
+                      <app-icon name="pencil" [size]="14" /> Llenar este día
+                    </a>
+                  }
+                }
+                @case ('locked') {
+                  <h3>Todavía no es el día</h3>
+                  <p>Esta puerta se abre cuando llegue su fecha. La espera también es parte del regalo.</p>
+                }
+                @case ('not_found') {
+                  <h3>No encontramos este día</h3>
+                  <p>El calendario pudo haber cambiado. Recarga la página e intenta de nuevo.</p>
+                }
+                @case ('unpublished') {
+                  <h3>Este calendario está en pausa</h3>
+                  <p>Su dueño lo despublicó por un momento. Vuelve a intentarlo más tarde.</p>
+                }
+                @default {
+                  <h3>No pudimos abrir la puerta</h3>
+                  <p>Revisa tu conexión e inténtalo otra vez.</p>
+                }
+              }
+            </div>
+          } @else if (content(); as d) {
+            @if (d.kind === 'text') {
+              <blockquote class="quote">
+                <app-icon name="quote" [size]="26" />
+                <p>{{ d.message }}</p>
+              </blockquote>
+            } @else if (d.kind === 'photo') {
+              @if (mediaUrl()) {
+                <figure class="polaroid">
+                  <img [src]="mediaUrl() || ''" [alt]="'Foto del día ' + d.day" />
+                  @if (d.message) {
+                    <figcaption class="hand">{{ d.message }}</figcaption>
+                  }
+                </figure>
+              } @else if (mediaFailed()) {
+                <div class="media-missing">
+                  <app-icon name="image" [size]="24" />
+                  <span>No pudimos cargar la foto. Intenta cerrar y abrir de nuevo.</span>
+                </div>
+                @if (d.message) {
+                  <p class="caption hand">{{ d.message }}</p>
+                }
+              }
+            } @else {
+              @if (mediaUrl()) {
+                <div class="video-frame">
+                  <video [src]="mediaUrl() || ''" controls playsinline preload="metadata"></video>
+                </div>
+              } @else if (mediaFailed()) {
+                <div class="media-missing">
+                  <app-icon name="video" [size]="24" />
+                  <span>No pudimos cargar el video. Intenta cerrar y abrir de nuevo.</span>
+                </div>
+              }
+              @if (d.message) {
+                <p class="caption hand">{{ d.message }}</p>
+              }
+            }
+          }
+        </div>
+      }
+    </div>
+  </div>
+}
