@@ -55,6 +55,9 @@ export class Editor implements OnInit, OnDestroy {
   readonly openDay = signal<number | null>(null);
   readonly kind = signal<DayKind>('text');
   readonly message = signal('');
+  readonly songTitle = signal('');
+  readonly songUrl = signal('');
+  readonly voucher = signal('');
   readonly file = signal<File | null>(null);
   readonly filePreview = signal<string | null>(null);
   readonly existingUrl = signal<string | null>(null);
@@ -64,7 +67,10 @@ export class Editor implements OnInit, OnDestroy {
   readonly loadingMedia = signal(false);
   readonly confirmRemove = signal(false);
 
-  readonly daysList = Array.from({ length: 24 }, (_, i) => i + 1);
+  readonly regularDays = Array.from({ length: 24 }, (_, i) => i + 1);
+  readonly giftDays = Array.from({ length: 7 }, (_, i) => i + 25);
+  readonly daysList = [...this.regularDays, ...this.giftDays];
+  readonly totalDays = this.daysList.length;
   readonly pad = pad2;
   readonly decemberDate = decemberDate;
 
@@ -76,7 +82,9 @@ export class Editor implements OnInit, OnDestroy {
 
   readonly readyCount = computed(
     () =>
-      [...this.days().values()].filter((d) => !!d.message?.trim() || !!d.media_path).length,
+      [...this.days().values()].filter(
+        (d) => !!d.message?.trim() || !!d.media_path || !!d.song_url || !!d.voucher?.trim(),
+      ).length,
   );
 
   readonly shareLink = computed(() => {
@@ -106,7 +114,9 @@ export class Editor implements OnInit, OnDestroy {
     return !!this.existingUrl() && this.originalKind() === this.kind();
   });
 
-  readonly mediaSrc = computed(() => this.filePreview() ?? (this.hasMedia() ? this.existingUrl() : null));
+  readonly mediaSrc = computed(
+    () => this.filePreview() ?? (this.hasMedia() ? this.existingUrl() : null),
+  );
 
   private mediaRequest = 0;
 
@@ -134,7 +144,7 @@ export class Editor implements OnInit, OnDestroy {
       this.days.set(new Map<number, DayRow>(days.map((d) => [d.day_number, d])));
 
       const initialDay = Number(this.dia());
-      if (initialDay >= 1 && initialDay <= 24) this.openEditor(initialDay);
+      if (initialDay >= 1 && initialDay <= this.totalDays) this.openEditor(initialDay);
     } catch {
       this.notFound.set(true);
       this.toast.show('No pudimos abrir tu calendario.', 'error');
@@ -161,7 +171,7 @@ export class Editor implements OnInit, OnDestroy {
       year: new Date().getFullYear(),
       timezone: this.defaultTimezone(),
     });
-    this.toast.show('Te creamos tu calendario. Ya puedes llenar las 24 puertas.', 'success');
+    this.toast.show('Te creamos tu calendario. Ya puedes llenar sus 31 sorpresas.', 'success');
     return created;
   }
 
@@ -231,7 +241,7 @@ export class Editor implements OnInit, OnDestroy {
       this.calendar.set(updated);
       this.toast.show(
         next
-          ? 'Link activo. Ya pueden entrar a abrir sus puertas.'
+          ? 'Link activo. Ya pueden entrar a abrir sus sorpresas.'
           : 'Link en pausa. Nadie puede entrar por ahora.',
         'success',
       );
@@ -305,6 +315,9 @@ export class Editor implements OnInit, OnDestroy {
     this.originalKind.set(existing?.kind ?? 'text');
     this.kind.set(existing?.kind ?? 'text');
     this.message.set(existing?.message ?? '');
+    this.songTitle.set(existing?.song_title ?? '');
+    this.songUrl.set(existing?.song_url ?? '');
+    this.voucher.set(existing?.voucher ?? '');
     this.confirmRemove.set(false);
 
     if (existing?.media_path) {
@@ -356,16 +369,39 @@ export class Editor implements OnInit, OnDestroy {
     const day = this.openDay();
     if (!cal || !day || this.savingDay()) return;
 
-    const kind = this.kind();
-    if (kind === 'text' && !this.message().trim()) {
-      this.toast.show('Escribe la frase de este día.', 'error');
+    const songTitle = this.songTitle().trim();
+    const songUrl = this.songUrl().trim();
+    if (day >= 25 && songTitle && !songUrl) {
+      this.toast.show('Agrega el enlace de la canción o borra su título.', 'error');
       return;
     }
+    if (day >= 25 && songUrl) {
+      try {
+        if (new URL(songUrl).protocol !== 'https:') throw new Error('insecure-url');
+      } catch {
+        this.toast.show(
+          'El enlace de la canción debe ser una URL válida que empiece con https://.',
+          'error',
+        );
+        return;
+      }
+    }
+
+    const hasGiftExtra = day >= 25 && (!!songUrl || !!this.voucher().trim());
+    let kind = this.kind();
     if (kind !== 'text' && !this.hasMedia() && !this.file()) {
-      this.toast.show(
-        kind === 'photo' ? 'Sube la foto de este día.' : 'Sube el video de este día.',
-        'error',
-      );
+      if (hasGiftExtra) {
+        kind = 'text';
+      } else {
+        this.toast.show(
+          kind === 'photo' ? 'Sube la foto de este día.' : 'Sube el video de este día.',
+          'error',
+        );
+        return;
+      }
+    }
+    if (kind === 'text' && !this.message().trim() && !hasGiftExtra) {
+      this.toast.show('Escribe la frase de este día.', 'error');
       return;
     }
 
@@ -376,6 +412,9 @@ export class Editor implements OnInit, OnDestroy {
         day,
         kind,
         message: this.message(),
+        songTitle: day >= 25 ? songTitle : '',
+        songUrl: day >= 25 ? songUrl : '',
+        voucher: day >= 25 ? this.voucher() : '',
         file: this.file(),
         removeMedia: this.removeMedia(),
         currentPath: this.days().get(day)?.media_path ?? null,
@@ -431,7 +470,10 @@ export class Editor implements OnInit, OnDestroy {
 
   isFilled(day: number): boolean {
     const row = this.dayOf(day);
-    return !!row && (!!row.message?.trim() || !!row.media_path);
+    return (
+      !!row &&
+      (!!row.message?.trim() || !!row.media_path || !!row.song_url || !!row.voucher?.trim())
+    );
   }
 
   snippet(day: number): string {
@@ -440,12 +482,16 @@ export class Editor implements OnInit, OnDestroy {
     if (row.message?.trim()) return row.message.trim();
     if (row.kind === 'photo') return 'Foto sin pie de texto';
     if (row.kind === 'video') return 'Video sin pie de texto';
+    if (row.song_title) return `Canción: ${row.song_title}`;
+    if (row.song_url) return 'Canción agregada';
+    if (row.voucher?.trim()) return 'Vale sorpresa';
     return 'Todavía vacío';
   }
 
   kindIcon(day: number): IconName {
     const row = this.dayOf(day);
     if (!row) return 'plus';
+    if (day >= 25) return 'gift';
     if (row.kind === 'photo') return 'image';
     if (row.kind === 'video') return 'video';
     return 'quote';
@@ -475,7 +521,8 @@ export class Editor implements OnInit, OnDestroy {
       return;
     }
 
-    const valid = kind === 'video' ? file.type.startsWith('video/') : file.type.startsWith('image/');
+    const valid =
+      kind === 'video' ? file.type.startsWith('video/') : file.type.startsWith('image/');
     if (!valid) {
       this.toast.show(
         kind === 'video' ? 'Ese archivo no es un video.' : 'Ese archivo no es una imagen.',
@@ -493,6 +540,9 @@ export class Editor implements OnInit, OnDestroy {
   private resetDraft(): void {
     this.revokePreview();
     this.message.set('');
+    this.songTitle.set('');
+    this.songUrl.set('');
+    this.voucher.set('');
     this.file.set(null);
     this.existingUrl.set(null);
     this.originalKind.set('text');
@@ -526,7 +576,11 @@ export class Editor implements OnInit, OnDestroy {
     if (message.includes('row-level security') || message.includes('permission')) {
       return 'Tu sesión no tiene permiso para guardar esto. Vuelve a entrar.';
     }
-    if (message.includes('payload') || message.includes('too large') || message.includes('maximum')) {
+    if (
+      message.includes('payload') ||
+      message.includes('too large') ||
+      message.includes('maximum')
+    ) {
       return 'El archivo es muy grande. Usa uno de menos de 50 MB.';
     }
     return 'No pudimos guardar. Revisa tu conexión e intenta de nuevo.';

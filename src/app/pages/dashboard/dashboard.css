@@ -5,9 +5,8 @@
 .dash {
   min-height: 100dvh;
   background:
-    radial-gradient(900px 500px at 88% -8%, rgba(224, 178, 92, 0.10), transparent 62%),
-    radial-gradient(700px 500px at 0% 30%, rgba(47, 107, 74, 0.06), transparent 65%),
-    var(--cream);
+    radial-gradient(900px 500px at 88% -8%, rgba(224, 178, 92, 0.1), transparent 62%),
+    radial-gradient(700px 500px at 0% 30%, rgba(47, 107, 74, 0.06), transparent 65%), var(--cream);
 }
 
 .topbar {
@@ -131,6 +130,15 @@
 
 .mini__dot.on {
   background: linear-gradient(160deg, #ecc878, #d9a94a);
+}
+
+.mini__dot--gift {
+  border-radius: 50%;
+}
+
+.mini__dot--gift.on {
+  background: linear-gradient(145deg, #cf5945, #85312d);
+  box-shadow: 0 0 0 1px rgba(239, 199, 110, 0.45);
 }
 
 .cal__title h2 {

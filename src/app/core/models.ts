@@ -21,6 +21,9 @@ export interface DayRow {
   message: string | null;
   media_path: string | null;
   media_name: string | null;
+  song_title: string | null;
+  song_url: string | null;
+  voucher: string | null;
   updated_at: string;
 }
 
@@ -54,6 +57,9 @@ export interface DayContent {
   message: string | null;
   media_path: string | null;
   media_name: string | null;
+  song_title: string | null;
+  song_url: string | null;
+  voucher: string | null;
 }
 
 export type PublicResult =

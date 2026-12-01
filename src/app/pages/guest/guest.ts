@@ -45,17 +45,21 @@ export class Guest implements OnInit, OnDestroy {
   readonly mediaUrl = signal<string | null>(null);
   readonly mediaFailed = signal(false);
   readonly modalLoading = signal(false);
-  readonly modalError = signal<
-    'locked' | 'empty' | 'not_found' | 'unpublished' | 'unknown' | null
-  >(null);
+  readonly modalError = signal<'locked' | 'empty' | 'not_found' | 'unpublished' | 'unknown' | null>(
+    null,
+  );
   readonly seen = signal<Set<number>>(new Set());
   readonly shaking = signal<number | null>(null);
+  readonly openingGift = signal<number | null>(null);
 
   readonly pad = pad2;
+  readonly regularDays = computed(() => this.calendar()?.days.filter((day) => day.day <= 24) ?? []);
+  readonly giftDays = computed(() => this.calendar()?.days.filter((day) => day.day >= 25) ?? []);
 
   private offset = 0;
   private timer = 0;
   private shakeTimer = 0;
+  private giftTimer = 0;
 
   readonly countdown = computed(() => {
     const cal = this.calendar();
@@ -102,7 +106,7 @@ export class Guest implements OnInit, OnDestroy {
       this.timer = window.setInterval(() => this.now.set(Date.now() + this.offset), 20000);
 
       const requested = Number(this.dia());
-      if (requested >= 1 && requested <= 24) {
+      if (requested >= 1 && requested <= 31) {
         const door = cal.days.find((d) => d.day === requested);
         if (door) this.openDoor(door);
       }
@@ -115,12 +119,17 @@ export class Guest implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     clearInterval(this.timer);
     clearTimeout(this.shakeTimer);
+    clearTimeout(this.giftTimer);
     document.body.style.overflow = '';
   }
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.modalOpen()) this.closeModal();
+    if (this.openingGift() !== null) {
+      clearTimeout(this.giftTimer);
+      this.openingGift.set(null);
+    }
   }
 
   doorDate(door: PublicDay): string {
@@ -139,23 +148,46 @@ export class Guest implements OnInit, OnDestroy {
     if (!door.unlocked) {
       this.shake(door.day);
       this.toast.show(
-        `Esta puerta se abre el ${dateLong(door.unlock_at, cal.timezone)}.`,
+        `Esta sorpresa se abre el ${dateLong(door.unlock_at, cal.timezone)}.`,
         'info',
       );
       return;
     }
 
-    this.selected.set(door.day);
+    if (this.openingGift() === door.day) return;
+    if (this.openingGift() !== null) {
+      clearTimeout(this.giftTimer);
+      this.openingGift.set(null);
+    }
+
+    if (door.day >= 25) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.showDoor(door.day);
+        return;
+      }
+      this.openingGift.set(door.day);
+      this.giftTimer = window.setTimeout(() => {
+        this.openingGift.set(null);
+        this.showDoor(door.day);
+      }, 620);
+      return;
+    }
+
+    this.showDoor(door.day);
+  }
+
+  private showDoor(day: number): void {
+    this.selected.set(day);
     this.modalOpen.set(true);
     this.content.set(null);
     this.mediaUrl.set(null);
     this.mediaFailed.set(false);
     this.modalError.set(null);
     this.modalLoading.set(true);
-    this.markSeen(door.day);
+    this.markSeen(day);
     document.body.style.overflow = 'hidden';
 
-    void this.loadDoor(door.day);
+    void this.loadDoor(day);
   }
 
   private async loadDoor(day: number): Promise<void> {

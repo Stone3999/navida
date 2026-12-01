@@ -30,14 +30,26 @@ create table if not exists public._navida_calendars (
 
 create table if not exists public._navida_days (
   calendar_id uuid not null references public._navida_calendars (id) on delete cascade,
-  day_number  int  not null check (day_number between 1 and 24),
+  day_number  int  not null,
   kind        public._navida_day_kind not null default 'text',
   message     text,
   media_path  text,
   media_name  text,
+  song_title  text,
+  song_url    text,
+  voucher     text,
   updated_at  timestamptz not null default now(),
   primary key (calendar_id, day_number)
 );
+
+alter table public._navida_days
+  drop constraint if exists _navida_days_day_number_check;
+alter table public._navida_days
+  add constraint _navida_days_day_number_check check (day_number between 1 and 31);
+alter table public._navida_days
+  add column if not exists song_title text,
+  add column if not exists song_url text,
+  add column if not exists voucher text;
 
 create index if not exists _navida_days_calendar_idx
   on public._navida_days (calendar_id);
@@ -179,7 +191,7 @@ create policy "_navida_media_delete" on storage.objects
 --  RPCs públicas (las usa el link de invitado)
 -- ============================================================
 
--- Portada + estado de las 24 puertas, SIN contenido bloqueado.
+--  Portada + estado de las 31 puertas, SIN contenido bloqueado.
 create or replace function public._navida_get_public_calendar(p_slug text)
 returns jsonb
 language plpgsql stable security definer set search_path = public
@@ -206,7 +218,7 @@ begin
            'unlocked', v_owner or (now() at time zone c.timezone)::date >= make_date(c.year, 12, n)
          ) order by n), '[]'::jsonb)
     into v_days
-    from generate_series(1, 24) as n;
+    from generate_series(1, 31) as n;
 
   return jsonb_build_object(
     'id', c.id,
@@ -233,7 +245,7 @@ declare
   d public._navida_days;
   v_owner boolean;
 begin
-  if p_day < 1 or p_day > 24 then
+  if p_day < 1 or p_day > 31 then
     return jsonb_build_object('error', 'not_found');
   end if;
 
@@ -263,7 +275,10 @@ begin
     return jsonb_build_object('error', 'empty', 'day', p_day);
   end if;
 
-  if coalesce(trim(d.message), '') = '' and d.media_path is null then
+  if coalesce(trim(d.message), '') = ''
+     and d.media_path is null
+     and d.song_url is null
+     and d.voucher is null then
     return jsonb_build_object('error', 'empty', 'day', p_day);
   end if;
 
@@ -272,7 +287,10 @@ begin
     'kind', d.kind,
     'message', d.message,
     'media_path', d.media_path,
-    'media_name', d.media_name
+    'media_name', d.media_name,
+    'song_title', d.song_title,
+    'song_url', d.song_url,
+    'voucher', d.voucher
   );
 end $$;
 

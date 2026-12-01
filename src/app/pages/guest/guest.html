@@ -80,7 +80,7 @@
         @if (cal.is_owner) {
           <p class="owner-note">
             <app-icon name="eye" [size]="13" />
-            Estás viendo la vista previa. Todas las puertas están abiertas solo para ti.
+            Estás viendo la vista previa. Todas las sorpresas están abiertas solo para ti.
           </p>
         }
       </section>
@@ -94,7 +94,7 @@
       }
 
       <section class="doors" aria-label="Las 24 puertas del calendario">
-        @for (d of cal.days; track d.day) {
+        @for (d of regularDays(); track d.day) {
           <button
             class="door"
             type="button"
@@ -132,6 +132,61 @@
         }
       </section>
 
+      <section class="gift-days" aria-label="Los siete regalos especiales">
+        <div class="gift-days__head">
+          <span class="gift-days__ornament" aria-hidden="true"
+            ><app-icon name="sparkles" [size]="15"
+          /></span>
+          <div>
+            <p class="kicker kicker--light">Después de Navidad</p>
+            <h2>Un regalo para cada día</h2>
+          </div>
+          <span class="gift-days__ornament" aria-hidden="true"
+            ><app-icon name="sparkles" [size]="15"
+          /></span>
+        </div>
+        <div class="gift-days__row">
+          @for (d of giftDays(); track d.day) {
+            <button
+              class="door door--gift"
+              type="button"
+              [class.door--available]="d.unlocked"
+              [class.door--locked]="!d.unlocked"
+              [class.door--seen]="isSeen(d.day)"
+              [class.door--today]="d.day === todayDoor()"
+              [class.door--shake]="shaking() === d.day"
+              [class.door--opening]="openingGift() === d.day"
+              [style.--i]="$index + 24"
+              (click)="openDoor(d)"
+              [attr.aria-label]="
+                d.unlocked
+                  ? 'Abrir el regalo del día ' + d.day
+                  : 'Regalo del día ' + d.day + ', se abre el ' + doorDate(d)
+              "
+            >
+              <span class="door__inner">
+                <span class="door__num">{{ pad(d.day) }}</span>
+                <span class="door__gift-icon"><app-icon name="gift" [size]="22" /></span>
+                <span class="door__state">
+                  @if (d.unlocked) {
+                    <app-icon [name]="isSeen(d.day) ? 'check' : 'sparkles'" [size]="13" />
+                  } @else {
+                    <app-icon name="lock" [size]="12" />
+                  }
+                </span>
+                <span class="door__label">
+                  {{ d.unlocked ? (isSeen(d.day) ? 'Abierto' : 'Abrir regalo') : doorDate(d) }}
+                </span>
+                @if (d.day === todayDoor()) {
+                  <span class="door__today">Hoy</span>
+                  <span class="door__ribbon" aria-hidden="true"></span>
+                }
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+
       <footer class="guest-foot">
         <span><app-icon name="heart" [size]="13" /> Hecho con cariño</span>
         <span class="guest-foot__brand">Navida</span>
@@ -149,7 +204,12 @@
       [attr.aria-label]="'Sorpresa del día ' + (selected() ?? '')"
       (click)="$event.stopPropagation()"
     >
-      <button class="icon-btn modal__close" type="button" (click)="closeModal()" aria-label="Cerrar">
+      <button
+        class="icon-btn modal__close"
+        type="button"
+        (click)="closeModal()"
+        aria-label="Cerrar"
+      >
         <app-icon name="close" [size]="18" />
       </button>
 
@@ -163,7 +223,7 @@
           @if (modalLoading()) {
             <div class="modal__loading">
               <span class="spinner spinner--lg"></span>
-              <span>Abriendo la puerta…</span>
+              <span>Abriendo la sorpresa…</span>
             </div>
           } @else if (modalError(); as err) {
             <div class="modal-empty">
@@ -180,7 +240,10 @@
                 }
                 @case ('locked') {
                   <h3>Todavía no es el día</h3>
-                  <p>Esta puerta se abre cuando llegue su fecha. La espera también es parte del regalo.</p>
+                  <p>
+                    Esta sorpresa se abre cuando llegue su fecha. La espera también es parte del
+                    regalo.
+                  </p>
                 }
                 @case ('not_found') {
                   <h3>No encontramos este día</h3>
@@ -191,17 +254,19 @@
                   <p>Su dueño lo despublicó por un momento. Vuelve a intentarlo más tarde.</p>
                 }
                 @default {
-                  <h3>No pudimos abrir la puerta</h3>
+                  <h3>No pudimos abrir la sorpresa</h3>
                   <p>Revisa tu conexión e inténtalo otra vez.</p>
                 }
               }
             </div>
           } @else if (content(); as d) {
             @if (d.kind === 'text') {
-              <blockquote class="quote">
-                <app-icon name="quote" [size]="26" />
-                <p>{{ d.message }}</p>
-              </blockquote>
+              @if (d.message) {
+                <blockquote class="quote">
+                  <app-icon name="quote" [size]="26" />
+                  <p>{{ d.message }}</p>
+                </blockquote>
+              }
             } @else if (d.kind === 'photo') {
               @if (mediaUrl()) {
                 <figure class="polaroid">
@@ -233,6 +298,35 @@
               @if (d.message) {
                 <p class="caption hand">{{ d.message }}</p>
               }
+            }
+
+            @if (d.song_url || d.voucher) {
+              <section class="gift-rewards" aria-label="Regalos extra">
+                @if (d.song_url) {
+                  <a
+                    class="gift-reward gift-reward--song"
+                    [href]="d.song_url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span class="gift-reward__icon"><app-icon name="play" [size]="17" /></span>
+                    <span class="gift-reward__copy">
+                      <span class="gift-reward__label">Una canción para ti</span>
+                      <strong>{{ d.song_title || 'Escuchar canción' }}</strong>
+                    </span>
+                    <app-icon name="external" [size]="15" />
+                  </a>
+                }
+                @if (d.voucher) {
+                  <article class="gift-reward gift-reward--voucher">
+                    <span class="gift-reward__icon"><app-icon name="gift" [size]="18" /></span>
+                    <span class="gift-reward__copy">
+                      <span class="gift-reward__label">Este vale es para ti</span>
+                      <strong>{{ d.voucher }}</strong>
+                    </span>
+                  </article>
+                }
+              </section>
             }
           }
         </div>

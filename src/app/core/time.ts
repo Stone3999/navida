@@ -36,20 +36,20 @@ export function nextLocked(days: PublicDay[]): PublicDay | null {
 
 export function countdownText(days: PublicDay[], nowMs: number, timezone: string): string {
   const next = nextLocked(days);
-  if (!next) return 'Las 24 puertas están abiertas';
+  if (!next) return 'Las 31 sorpresas están abiertas';
 
   const diff = new Date(next.unlock_at).getTime() - nowMs;
-  if (diff <= 0) return 'Abriendo una puerta…';
+  if (diff <= 0) return 'Abriendo una sorpresa…';
 
   const totalMinutes = Math.floor(diff / 60000);
   const d = Math.floor(totalMinutes / 1440);
   const h = Math.floor((totalMinutes % 1440) / 60);
   const m = totalMinutes % 60;
 
-  if (d >= 2) return `La puerta ${next.day} se abre el ${dateLong(next.unlock_at, timezone)}`;
-  if (d === 1) return `La puerta ${next.day} se abre mañana`;
-  if (h > 0) return `La puerta ${next.day} se abre en ${h} h ${m} min`;
-  return `La puerta ${next.day} se abre en ${m} min`;
+  if (d >= 2) return `La sorpresa ${next.day} se abre el ${dateLong(next.unlock_at, timezone)}`;
+  if (d === 1) return `La sorpresa ${next.day} se abre mañana`;
+  if (h > 0) return `La sorpresa ${next.day} se abre en ${h} h ${m} min`;
+  return `La sorpresa ${next.day} se abre en ${m} min`;
 }
 
 export async function copyText(text: string): Promise<boolean> {

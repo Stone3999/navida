@@ -21,7 +21,11 @@
           </a>
         } @else {
           <a class="nav__link nav__link--login" routerLink="/entrar">Entrar</a>
-          <a class="btn btn--primary btn--sm" routerLink="/entrar" [queryParams]="{ modo: 'registro' }">
+          <a
+            class="btn btn--primary btn--sm"
+            routerLink="/entrar"
+            [queryParams]="{ modo: 'registro' }"
+          >
             Crear el mío
           </a>
         }
@@ -35,12 +39,12 @@
     <section class="hero wrap">
       <div class="hero__copy">
         <p class="kicker kicker--light">
-          <app-icon name="sparkles" [size]="14" /> 24 días · 24 sorpresas
+          <app-icon name="sparkles" [size]="14" /> 31 días · 31 sorpresas
         </p>
         <h1>Un calendario de adviento <em>solo para ustedes.</em></h1>
         <p class="hero__lead">
-          Crea tus 24 puertas con frases, fotos o videos. Comparte un link y deja que la otra
-          persona las abra una por día, hasta Nochebuena.
+          Crea 24 puertas con frases, fotos o videos, y cierra diciembre con 7 regalos especiales.
+          Comparte un link y deja que esa persona abra una sorpresa cada día.
         </p>
 
         <div class="hero__cta">
@@ -76,8 +80,18 @@
               <span class="mock__door" [class.is-open]="d <= 7" [class.is-today]="d === 7">
                 <span class="mock__num">{{ d }}</span>
                 @if (d <= 7) {
-                  <app-icon [name]="d === 4 ? 'heart' : d === 6 ? 'image' : 'sparkles'" [size]="10" />
+                  <app-icon
+                    [name]="d === 4 ? 'heart' : d === 6 ? 'image' : 'sparkles'"
+                    [size]="10"
+                  />
                 }
+              </span>
+            }
+          </div>
+          <div class="mock__gift-row">
+            @for (d of giftDays; track d) {
+              <span class="mock__gift" [class.is-open]="d <= 27">
+                <app-icon name="gift" [size]="10" />
               </span>
             }
           </div>
@@ -88,7 +102,7 @@
           </div>
         </div>
 
-        <div class="float float--a"><app-icon name="gift" [size]="15" /> 24 sorpresas</div>
+        <div class="float float--a"><app-icon name="gift" [size]="15" /> 31 sorpresas</div>
         <div class="float float--b"><app-icon name="lock" [size]="13" /> link privado</div>
         <div class="spark spark--1"><app-icon name="star" [size]="15" /></div>
         <div class="spark spark--2"><app-icon name="sparkles" [size]="18" /></div>
@@ -100,7 +114,10 @@
         <div class="section__head">
           <p class="kicker">Así de fácil</p>
           <h2>Tres pasos y listo</h2>
-          <p>Sin apps, sin grupos, sin spoilers. Solo un link bonito y 24 días de espera.</p>
+          <p>
+            Sin apps, sin grupos, sin spoilers. Solo un link bonito y sorpresas durante todo
+            diciembre.
+          </p>
         </div>
 
         <div class="steps">
@@ -119,16 +136,18 @@
       <div class="wrap gifts__in">
         <div class="gifts__copy">
           <p class="kicker">Lo que puede haber adentro</p>
-          <h2>Una frase. Una foto. Un video.</h2>
+          <h2>Una frase. Una foto. Una canción.</h2>
           <p>
-            Lo que se te ocurra. Cada puerta guarda un pedacito de ti y solo se abre cuando llega
-            su día. Ni antes, ni por accidente.
+            Lo que se te ocurra. Las primeras 24 puertas guardan un pedacito de ti; los últimos
+            siete días se convierten en regalos con canciones y vales.
           </p>
 
           <ul class="gifts__list">
             <li><app-icon name="quote" [size]="17" /> Frases que se leen a medianoche</li>
             <li><app-icon name="image" [size]="17" /> Fotos con dedicatoria incluida</li>
             <li><app-icon name="video" [size]="17" /> Videos que se guardan para siempre</li>
+            <li><app-icon name="play" [size]="17" /> Canciones para escuchar una y otra vez</li>
+            <li><app-icon name="gift" [size]="17" /> Vales para compartir algo juntos</li>
           </ul>
         </div>
 

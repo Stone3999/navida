@@ -18,6 +18,7 @@ export class Home {
   readonly loggedIn = computed(() => !!this.supa.user());
   readonly year = new Date().getFullYear();
   readonly doors = Array.from({ length: 24 }, (_, i) => i + 1);
+  readonly giftDays = Array.from({ length: 7 }, (_, i) => i + 25);
 
   readonly steps = [
     {
@@ -27,13 +28,13 @@ export class Home {
     },
     {
       n: '02',
-      title: 'Llena las 24 puertas',
-      text: 'Una frase, una foto con dedicatoria o un video. Puedes editarlas hasta que llegue su día.',
+      title: 'Llena 31 sorpresas',
+      text: 'Prepara 24 puertas y 7 regalos extra con canciones y vales. Puedes editarlos hasta que llegue su día.',
     },
     {
       n: '03',
       title: 'Comparte el link',
-      text: 'Mándalo por WhatsApp. Quien lo reciba abre las puertas sin registrarse ni descargar nada.',
+      text: 'Mándalo por WhatsApp. Quien lo reciba abre las sorpresas sin registrarse ni descargar nada.',
     },
   ];
 }

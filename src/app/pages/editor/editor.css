@@ -251,6 +251,43 @@
   gap: 10px;
 }
 
+.gift-days {
+  margin-top: 30px;
+  padding: 18px;
+  border: 1px solid rgba(200, 146, 58, 0.32);
+  border-radius: 18px;
+  background:
+    radial-gradient(400px 150px at 50% 0, rgba(224, 178, 92, 0.18), transparent 80%), #fffaf0;
+  box-shadow: 0 10px 28px rgba(104, 72, 28, 0.08);
+}
+
+.gift-days__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: #93691e;
+}
+
+.gift-days__head .kicker {
+  margin-bottom: 3px;
+  color: #a77a27;
+  font-size: 0.58rem;
+}
+
+.gift-days__head h3 {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  color: #3a3020;
+}
+
+.gift-day-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
 .day {
   position: relative;
   display: flex;
@@ -278,6 +315,30 @@
 .day--filled {
   border-color: rgba(200, 146, 58, 0.35);
   background: linear-gradient(165deg, #fffaf0, #f7edd9);
+}
+
+.day--gift {
+  border-color: rgba(200, 146, 58, 0.5);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.9), transparent 38%),
+    linear-gradient(145deg, #fff4d8, #f3d996);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.75),
+    0 4px 12px rgba(133, 87, 22, 0.1);
+}
+
+.day--gift .day__num {
+  color: #765116;
+}
+
+.day--gift .day__icon {
+  background: rgba(184, 58, 48, 0.12);
+  color: var(--red);
+}
+
+.day--gift.day--filled {
+  border-color: rgba(184, 58, 48, 0.45);
+  background: linear-gradient(145deg, #fff5dd, #f0d187);
 }
 
 .day--today {
@@ -541,6 +602,34 @@
   overflow: auto;
 }
 
+.gift-extra {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(200, 146, 58, 0.3);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fff9ec, #f8edda);
+}
+
+.gift-extra__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #93691e;
+}
+
+.gift-extra__head h3 {
+  margin-bottom: 3px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: #3a3020;
+}
+
+.gift-extra__head p {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
 .upload {
   position: relative;
   display: flex;
@@ -743,6 +832,15 @@
 
   .day-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .gift-days {
+    padding: 14px 10px;
+  }
+
+  .gift-day-grid {
+    grid-template-columns: repeat(7, minmax(86px, 1fr));
+    overflow-x: auto;
   }
 
   .share-card__row {

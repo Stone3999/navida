@@ -34,7 +34,7 @@ export class Dashboard implements OnInit {
 
   readonly name = this.supa.displayName;
   readonly initial = computed(() => this.name().trim().charAt(0).toUpperCase() || 'N');
-  readonly doors = Array.from({ length: 24 }, (_, i) => i + 1);
+  readonly doors = Array.from({ length: 31 }, (_, i) => i + 1);
 
   readonly cards = signal<CardVM[]>([]);
   readonly loading = signal(true);
@@ -120,7 +120,7 @@ export class Dashboard implements OnInit {
     try {
       const row = await this.calendars.create(input);
       this.showCreate.set(false);
-      this.toast.show('Calendario creado. Ahora llena sus 24 puertas.', 'success');
+      this.toast.show('Calendario creado. Ahora llena sus 31 sorpresas.', 'success');
       await this.router.navigate(['/panel', row.id]);
     } catch {
       this.toast.show('No pudimos crear el calendario. Intenta de nuevo.', 'error');

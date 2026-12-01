@@ -30,7 +30,11 @@
         </div>
 
         <div class="topbar__actions">
-          <span class="pill" [class.pill--live]="cal.published" [class.pill--draft]="!cal.published">
+          <span
+            class="pill"
+            [class.pill--live]="cal.published"
+            [class.pill--draft]="!cal.published"
+          >
             {{ cal.published ? 'Publicado' : 'Borrador' }}
           </span>
 
@@ -99,19 +103,11 @@
       </section>
 
       <nav class="tabs" aria-label="Secciones del editor">
-        <button
-          type="button"
-          [class.active]="tab() === 'days'"
-          (click)="tab.set('days')"
-        >
-          <app-icon name="calendar" [size]="16" /> Las 24 puertas
-          <span class="tab-count">{{ readyCount() }}/24</span>
+        <button type="button" [class.active]="tab() === 'days'" (click)="tab.set('days')">
+          <app-icon name="calendar" [size]="16" /> 31 sorpresas
+          <span class="tab-count">{{ readyCount() }}/{{ totalDays }}</span>
         </button>
-        <button
-          type="button"
-          [class.active]="tab() === 'settings'"
-          (click)="tab.set('settings')"
-        >
+        <button type="button" [class.active]="tab() === 'settings'" (click)="tab.set('settings')">
           <app-icon name="sliders" [size]="16" /> Ajustes
         </button>
       </nav>
@@ -119,20 +115,21 @@
       @if (tab() === 'days') {
         <section class="days-head">
           <div>
-            <h2>Las 24 puertas</h2>
+            <h2>Las 24 puertas y 7 regalos</h2>
             <p>
-              Haz clic en un día para escribir, subir una foto o un video. Puedes cambiarlo hasta
-              que llegue su fecha.
+              Personaliza cada sorpresa. Del 25 al 31 puedes agregar una canción y un vale especial.
             </p>
           </div>
           <div class="days-progress">
-            <div class="progress"><span [style.width.%]="(readyCount() / 24) * 100"></span></div>
-            <span>{{ readyCount() }} de 24 listos</span>
+            <div class="progress">
+              <span [style.width.%]="(readyCount() / totalDays) * 100"></span>
+            </div>
+            <span>{{ readyCount() }} de {{ totalDays }} listos</span>
           </div>
         </section>
 
         <div class="day-grid">
-          @for (n of daysList; track n) {
+          @for (n of regularDays; track n) {
             <button
               class="day"
               type="button"
@@ -159,16 +156,53 @@
           }
         </div>
 
+        <section class="gift-days">
+          <div class="gift-days__head">
+            <div>
+              <p class="kicker">Una sorpresa extra</p>
+              <h3>Regalos especiales · 25–31</h3>
+            </div>
+            <app-icon name="gift" [size]="22" />
+          </div>
+          <div class="gift-day-grid">
+            @for (n of giftDays; track n) {
+              <button
+                class="day day--gift"
+                type="button"
+                [class.day--filled]="isFilled(n)"
+                [class.day--today]="n === todayDay()"
+                (click)="openEditor(n)"
+              >
+                <span class="day__head">
+                  <span class="day__num">{{ pad(n) }}</span>
+                  <span class="day__icon"><app-icon [name]="kindIcon(n)" [size]="15" /></span>
+                </span>
+                <span class="day__snippet">{{ snippet(n) }}</span>
+                <span class="day__foot">
+                  @if (isFilled(n)) {
+                    <span class="day__done"><app-icon name="check" [size]="12" /> Listo</span>
+                  } @else {
+                    <span class="day__empty">Vacío</span>
+                  }
+                  @if (n === todayDay()) {
+                    <span class="day__today">Hoy</span>
+                  }
+                </span>
+              </button>
+            }
+          </div>
+        </section>
+
         <p class="tip">
           <app-icon name="sparkles" [size]="15" />
-          Todo se guarda en Supabase. Tu invitado no puede ver el contenido de una puerta hasta su
-          día, ni aunque abra el link antes.
+          Tu invitado no puede ver el contenido de una sorpresa hasta su día, ni aunque abra el link
+          antes.
         </p>
       } @else {
         <section class="settings-card">
           <div class="settings-head">
             <h2>Ajustes del calendario</h2>
-            <p>Lo que se ve en la portada y a qué hora se abre cada puerta.</p>
+            <p>Lo que se ve en la portada y a qué hora se abre cada sorpresa.</p>
           </div>
 
           <form class="settings-form" (ngSubmit)="saveSettings()">
@@ -246,7 +280,7 @@
 
             <div class="settings-note">
               <app-icon name="clock" [size]="15" />
-              Cada puerta se abre a las 00:00 de esta zona horaria.
+              Cada sorpresa se abre a las 00:00 de esta zona horaria.
             </div>
 
             <div class="settings-actions">
@@ -263,7 +297,10 @@
         <section class="danger-card">
           <div>
             <h3>Eliminar calendario</h3>
-            <p>Se borran las 24 puertas y tus archivos. El link deja de funcionar y se cierra tu sesión.</p>
+            <p>
+              Se borran las 31 sorpresas y tus archivos. El link deja de funcionar y se cierra tu
+              sesión.
+            </p>
           </div>
           <button class="btn btn--danger" type="button" (click)="deleteCalendar()">
             {{ confirmDeleteCalendar() ? '¿Seguro? Eliminar' : 'Eliminar calendario' }}
@@ -344,7 +381,9 @@
                 } @else {
                   <span class="upload__icon"><app-icon name="upload" [size]="22" /></span>
                   <p class="upload__title">
-                    {{ kind() === 'photo' ? 'Sube la foto de este día' : 'Sube el video de este día' }}
+                    {{
+                      kind() === 'photo' ? 'Sube la foto de este día' : 'Sube el video de este día'
+                    }}
                   </p>
                   <p class="upload__hint">Haz clic o arrastra el archivo aquí · máx. 50 MB</p>
                 }
@@ -388,6 +427,66 @@
                 <span class="counter">{{ message().length }}/600</span>
               </div>
             </div>
+
+            @if (dayNum >= 25) {
+              <section class="gift-extra">
+                <div class="gift-extra__head">
+                  <app-icon name="gift" [size]="18" />
+                  <div>
+                    <h3>Un regalo dentro del regalo</h3>
+                    <p>Agrega una canción y/o un vale. Son opcionales.</p>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="d-song-title"
+                    >Nombre de la canción <span class="opt">(opcional)</span></label
+                  >
+                  <input
+                    id="d-song-title"
+                    class="input"
+                    type="text"
+                    maxlength="100"
+                    placeholder="Nuestra canción"
+                    [ngModel]="songTitle()"
+                    (ngModelChange)="songTitle.set($event)"
+                    name="songTitle"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="d-song-url"
+                    >Enlace de la canción <span class="opt">(opcional)</span></label
+                  >
+                  <input
+                    id="d-song-url"
+                    class="input"
+                    type="url"
+                    maxlength="500"
+                    placeholder="https://open.spotify.com/..."
+                    [ngModel]="songUrl()"
+                    (ngModelChange)="songUrl.set($event)"
+                    name="songUrl"
+                  />
+                  <span class="hint">Pega un enlace de Spotify, YouTube u otro servicio.</span>
+                </div>
+
+                <div class="field">
+                  <label for="d-voucher">Vale por… <span class="opt">(opcional)</span></label>
+                  <textarea
+                    id="d-voucher"
+                    class="input"
+                    rows="3"
+                    maxlength="300"
+                    placeholder="Una cena hecha por mí, una cita o lo que se te ocurra."
+                    [ngModel]="voucher()"
+                    (ngModelChange)="voucher.set($event)"
+                    name="voucher"
+                  ></textarea>
+                  <span class="hint">Se mostrará como un vale-regalo al abrir el día.</span>
+                </div>
+              </section>
+            }
           </div>
 
           <footer class="drawer__foot">
@@ -398,7 +497,12 @@
             }
             <span class="drawer__spacer"></span>
             <button class="btn btn--ghost" type="button" (click)="closeEditor()">Cancelar</button>
-            <button class="btn btn--primary" type="button" [disabled]="savingDay()" (click)="saveDay()">
+            <button
+              class="btn btn--primary"
+              type="button"
+              [disabled]="savingDay()"
+              (click)="saveDay()"
+            >
               @if (savingDay()) {
                 <span class="spinner spinner--light"></span>
               } @else {

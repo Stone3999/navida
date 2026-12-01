@@ -211,6 +211,28 @@
   gap: 5px;
 }
 
+.mock__gift-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.mock__gift {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid rgba(239, 199, 110, 0.62);
+  border-radius: 5px;
+  background: linear-gradient(145deg, #a63d37, #6f292b);
+  color: #f3d48f;
+}
+
+.mock__gift.is-open {
+  background: linear-gradient(145deg, #efcf83, #d39b3e);
+  color: #5b3324;
+}
+
 .mock__door {
   position: relative;
   display: grid;
@@ -414,8 +436,7 @@
   z-index: 2;
   padding: 94px 0;
   background:
-    radial-gradient(700px 400px at 92% 8%, rgba(224, 178, 92, 0.16), transparent 65%),
-    #efe3cc;
+    radial-gradient(700px 400px at 92% 8%, rgba(224, 178, 92, 0.16), transparent 65%), #efe3cc;
   color: var(--ink);
 }
 
@@ -558,8 +579,12 @@
   background-image:
     radial-gradient(rgba(255, 255, 255, 0.75) 1px, transparent 1.4px),
     radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1.4px);
-  background-size: 44px 38px, 67px 59px;
-  background-position: 6px 10px, 20px 24px;
+  background-size:
+    44px 38px,
+    67px 59px;
+  background-position:
+    6px 10px,
+    20px 24px;
 }
 
 .gift-card--video {
@@ -576,8 +601,7 @@
   height: 122px;
   border-radius: 7px;
   background:
-    radial-gradient(120px 80px at 50% 45%, rgba(224, 178, 92, 0.2), transparent 70%),
-    #10241a;
+    radial-gradient(120px 80px at 50% 45%, rgba(224, 178, 92, 0.2), transparent 70%), #10241a;
 }
 
 .video-ph__play {

@@ -29,6 +29,9 @@ export interface SaveDayInput {
   day: number;
   kind: DayKind;
   message: string;
+  songTitle: string;
+  songUrl: string;
+  voucher: string;
   file?: File | null;
   removeMedia?: boolean;
   currentPath?: string | null;
@@ -54,11 +57,7 @@ export class CalendarService {
   }
 
   async getMine(id: string): Promise<CalendarRow | null> {
-    const { data, error } = await this.db
-      .from(CALENDARS)
-      .select('*')
-      .eq('id', id)
-      .maybeSingle();
+    const { data, error } = await this.db.from(CALENDARS).select('*').eq('id', id).maybeSingle();
     if (error) throw error;
     return (data as CalendarRow | null) ?? null;
   }
@@ -83,9 +82,13 @@ export class CalendarService {
     return data as CalendarRow;
   }
 
-  async update(id: string, patch: Partial<NewCalendar> & { published?: boolean }): Promise<CalendarRow> {
+  async update(
+    id: string,
+    patch: Partial<NewCalendar> & { published?: boolean },
+  ): Promise<CalendarRow> {
     const clean: Record<string, unknown> = { ...patch };
-    if (typeof patch.title === 'string') clean['title'] = patch.title.trim() || 'Nuestro calendario';
+    if (typeof patch.title === 'string')
+      clean['title'] = patch.title.trim() || 'Nuestro calendario';
     if (typeof patch.subtitle === 'string') clean['subtitle'] = patch.subtitle.trim() || null;
     if (typeof patch.signature === 'string') clean['signature'] = patch.signature.trim() || null;
 
@@ -133,13 +136,11 @@ export class CalendarService {
       }
       const extension = this.extensionOf(input.file);
       const path = `${input.calendarId}/${input.day}/${this.randomId()}.${extension}`;
-      const { error: uploadError } = await this.db.storage
-        .from(BUCKET)
-        .upload(path, input.file, {
-          contentType: input.file.type || undefined,
-          cacheControl: '3600',
-          upsert: false,
-        });
+      const { error: uploadError } = await this.db.storage.from(BUCKET).upload(path, input.file, {
+        contentType: input.file.type || undefined,
+        cacheControl: '3600',
+        upsert: false,
+      });
       if (uploadError) throw uploadError;
       mediaPath = path;
       mediaName = input.file.name;
@@ -158,6 +159,9 @@ export class CalendarService {
           message: input.message.trim() || null,
           media_path: mediaPath,
           media_name: mediaName,
+          song_title: input.songTitle.trim() || null,
+          song_url: input.songUrl.trim() || null,
+          voucher: input.voucher.trim() || null,
         },
         { onConflict: 'calendar_id,day_number' },
       )
@@ -225,9 +229,7 @@ export class CalendarService {
   // ---------- Archivos ----------
 
   async signedUrl(path: string): Promise<string | null> {
-    const { data, error } = await this.db.storage
-      .from(BUCKET)
-      .createSignedUrl(path, 60 * 60 * 3);
+    const { data, error } = await this.db.storage.from(BUCKET).createSignedUrl(path, 60 * 60 * 3);
     if (error) return null;
     return data?.signedUrl ?? null;
   }
